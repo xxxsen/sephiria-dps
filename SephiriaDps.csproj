@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>Sendev.SephiriaDps</AssemblyName>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+    <GameDir Condition="'$(GameDir)' == ''">D:\SteamLibrary\steamapps\common\Sephiria</GameDir>
+    <Managed>$(GameDir)\Sephiria_Data\Managed</Managed>
+    <OutputPath>dist\SephiriaDps\bin\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;dist/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp;Mirror;UnityEngine.CoreModule;UnityEngine.UI;UnityEngine.UIModule;UnityEngine.TextRenderingModule;UnityEngine.InputLegacyModule;Unity.InputSystem">
+      <HintPath>$(Managed)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="CopyPackage" AfterTargets="Build">
+    <Copy SourceFiles="metadata.json;assets/thumbnail.png" DestinationFolder="$(OutputPath).." SkipUnchangedFiles="true" />
+  </Target>
+</Project>

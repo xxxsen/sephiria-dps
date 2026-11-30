@@ -1,0 +1,29 @@
+{
+  "info": {
+    "preview": "thumbnail.png",
+    "title": {
+      "en-US": "Sephiria DPS Rank",
+      "zh-CN": "实时 DPS 排行"
+    },
+    "description": {
+      "en-US": "Read-only party DPS, encounter damage, and damage share.",
+      "zh-CN": "只读统计全队实时 DPS、本场伤害与占比。"
+    }
+  },
+  "mod": {
+    "schemaVersion": 1,
+    "modId": "sendev.sephiria-dps",
+    "version": "0.1.8",
+    "author": "sendev",
+    "multiplayer": {
+      "installation": "local_only"
+    },
+    "modules": [
+      {
+        "type": "dll",
+        "path": "bin/Sendev.SephiriaDps.dll",
+        "entryClass": "Sendev.SephiriaDps.Entry"
+      }
+    ]
+  }
+}
