@@ -5,7 +5,6 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
-using UnityEngine.InputSystem;
 using Mirror;
 
 namespace Sendev.SephiriaDps
@@ -21,7 +20,7 @@ namespace Sendev.SephiriaDps
             HorayModAPI.OnTitleMenuReady += ReturnToTitle;
             HorayModAPI.OnPlayerAvatarSpawnedClientside += Spawn;
             StartGame();
-            Debug.Log("[SephiriaDps] Loaded 0.1.8 (read-only)");
+            Debug.Log("[SephiriaDps] Loaded 0.1.9 (read-only)");
         }
         private void StartGame()
         {
@@ -59,7 +58,7 @@ namespace Sendev.SephiriaDps
         private Font font;
         private RectTransform panel;
         private PixelText title, status;
-        private bool hidden, fallbackInput, logged, rosterLogged, encounterLogged;
+        private bool logged, rosterLogged, encounterLogged;
         private double next, nextRoster;
         private int scene;
         private sealed class Line
@@ -124,8 +123,6 @@ namespace Sendev.SephiriaDps
         {
             try
             {
-                if (Keyboard.current != null ? Keyboard.current.f8Key.wasPressedThisFrame : LegacyToggle()) hidden = !hidden;
-                if (panel && hidden) panel.gameObject.SetActive(false);
                 var now = Time.unscaledTimeAsDouble;
                 if (now < next) return;
                 next = now + .5;
@@ -154,7 +151,6 @@ namespace Sendev.SephiriaDps
                 if(!rosterLogged) { rosterLogged=true; Debug.Log("[SephiriaDps] Roster ready: "+readings.Count); }
                 meter.Update(now,battle,readings);
                 if(!encounterLogged && meter.HasEncounter) { encounterLogged=true; Debug.Log("[SephiriaDps] Encounter detected: "+(battle?"battle flag":"damage delta")); }
-                if(hidden) { if(panel) panel.gameObject.SetActive(false); return; }
                 EnsureUi();
                 Render();
             }
@@ -164,12 +160,6 @@ namespace Sendev.SephiriaDps
                 if(panel) panel.gameObject.SetActive(false);
                 enabled=false;
             }
-        }
-        private bool LegacyToggle()
-        {
-            if(fallbackInput) return false;
-            try { return Input.GetKeyDown(KeyCode.F8); }
-            catch(InvalidOperationException) { fallbackInput=true; return false; }
         }
         private void EnsureUi()
         {

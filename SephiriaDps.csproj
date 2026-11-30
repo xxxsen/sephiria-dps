@@ -12,7 +12,7 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;dist/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Assembly-CSharp;Mirror;UnityEngine.CoreModule;UnityEngine.UI;UnityEngine.UIModule;UnityEngine.TextRenderingModule;UnityEngine.InputLegacyModule;Unity.InputSystem">
+    <Reference Include="Assembly-CSharp;Mirror;UnityEngine.CoreModule;UnityEngine.UI;UnityEngine.UIModule;UnityEngine.TextRenderingModule">
       <HintPath>$(Managed)\%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>
