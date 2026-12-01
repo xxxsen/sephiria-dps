@@ -20,7 +20,7 @@ namespace Sendev.SephiriaDps
             HorayModAPI.OnTitleMenuReady += ReturnToTitle;
             HorayModAPI.OnPlayerAvatarSpawnedClientside += Spawn;
             StartGame();
-            Debug.Log("[SephiriaDps] Loaded 0.1.9 (read-only)");
+            Debug.Log("[SephiriaDps] Loaded 0.1.10 (read-only)");
         }
         private void StartGame()
         {
@@ -64,7 +64,7 @@ namespace Sendev.SephiriaDps
         private sealed class Line
         {
             internal RectTransform Rect, Fill;
-            internal PixelText Label, Value, Share;
+            internal PixelText Rank, Name, Value, Share;
         }
 
         internal void Track(PlayerAvatar p) { if (p) avatars[unchecked((uint)p.GetInstanceID())] = p; }
@@ -95,9 +95,11 @@ namespace Sendev.SephiriaDps
             var stage = dm.FindStage(data.stageName);
             var floor = FloorGenerator.FindByGuid(guid);
             var home = dm.FindHomeFloor();
-            bool knownOutside = stage is StageEntity_GrasslandTown || stage is StageEntity_Lobby
-                || (home != null && string.Equals(guid, home.guid, StringComparison.Ordinal))
-                || (floor && floor.isTrainingFloor);
+            // GrasslandTown is also the stage for campaign battles and minibosses.
+            // Only the actual home floor, lobby, and training floors are outside the run.
+            bool knownOutside = RunVisibility.IsOutsideFloor(stage is StageEntity_Lobby,
+                home != null && string.Equals(guid, home.guid, StringComparison.Ordinal),
+                floor && floor.isTrainingFloor);
             bool ready = stage && floor && floor.IsFloorFinalized && !knownOutside;
             bool result = ready && (dm.isGiveUpRun ||
                 UnityEngine.Object.FindObjectsByType<UI_GameOverLabel>(FindObjectsSortMode.None)
@@ -202,8 +204,11 @@ namespace Sendev.SephiriaDps
                 line.Rect.gameObject.SetActive(i<n);
                 if(i>=n) continue;
                 var row=rank[i]; var share=total>0?row.Total/total:0;
-                line.Label.text=(i+1)+".  "+row.Name;
-                line.Label.Ink(i==0?Gold:Ink);
+                line.Rank.text=(i+1).ToString(CultureInfo.InvariantCulture)+".";
+                line.Name.text=row.Name;
+                var ink=i==0?Gold:Ink;
+                line.Rank.Ink(ink);
+                line.Name.Ink(ink);
                 line.Value.text=DamageDisplay.Pair(meter.Score(row), row.Total);
                 line.Share.text=(share*100).ToString("0",CultureInfo.InvariantCulture)+"%";
                 line.Fill.sizeDelta=new Vector2(line.Rect.rect.width*Mathf.Clamp01((float)share),line.Rect.rect.height);
@@ -212,7 +217,8 @@ namespace Sendev.SephiriaDps
         private Line MakeLine(int i)
         {
             var r=Box(panel,"Row "+i,new Color32(29,39,51,235)); Place(r,10,47+31*i,254,27);
-            var result=new Line {Rect=r, Label=Label(r,"",12,Ink,TextAnchor.MiddleLeft,4,0,96,27),
+            var result=new Line {Rect=r, Rank=Label(r,"",12,Ink,TextAnchor.MiddleLeft,4,0,27,27),
+                Name=Label(r,"",12,Ink,TextAnchor.MiddleLeft,36,0,64,27),
                 Value=Label(r,"",12,Ink,TextAnchor.MiddleRight,104,0,94,27),
                 Share=Label(r,"",11,Muted,TextAnchor.MiddleRight,203,0,47,27),
                 Fill=Box(r,"Share background",new Color32(44,68,88,235))};

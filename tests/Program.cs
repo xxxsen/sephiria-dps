@@ -50,3 +50,11 @@ Check(DamageDisplay.Pair(840,12000)=="840 / 12K" && DamageDisplay.Pair(840,12400
 Check(DamageDisplay.Compact(10000)=="10K" && DamageDisplay.Compact(1e6)=="1M" && DamageDisplay.Compact(1e9)=="1B","K/M/B thresholds and no W");
 Check(DamageDisplay.Compact(999990)=="1M" && DamageDisplay.Compact(999990000)=="1B","rounding does not print 1000K or 1000M");
 Check(DamageDisplay.Pair(999900,999900).Length==DamageDisplay.MaxPairLength && DamageDisplay.Pair(double.MaxValue,1e18).Length<=DamageDisplay.MaxPairLength,"fixed width includes all compact values");
+gate.Reset();
+Check(!gate.Observe(true,RunVisibility.IsOutsideFloor(false,true,false),false),"actual home is hidden");
+Check(gate.Observe(true,RunVisibility.IsOutsideFloor(false,false,false),false),"Moleland campaign floor is visible");
+Check(!gate.Observe(false,false,false),"campaign stage transition hides until floor is ready");
+Check(gate.Observe(true,RunVisibility.IsOutsideFloor(false,false,false),false),"Grassland town-story floor is playable");
+Check(gate.Observe(true,RunVisibility.IsOutsideFloor(false,false,false),false),"Grassland pillager and miniboss floors remain visible");
+Check(!gate.Observe(true,RunVisibility.IsOutsideFloor(true,false,false),false) &&
+      !gate.Observe(true,RunVisibility.IsOutsideFloor(false,false,true),false),"lobby and training stay hidden");
